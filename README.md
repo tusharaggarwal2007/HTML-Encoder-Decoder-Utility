@@ -1,30 +1,51 @@
-# HTML Encoder & Decoder Utility 🌐
+# HTML Encoder & Obfuscator Utility
 
-A fast, lightweight, and completely client-side developer utility for instantly converting raw text and code snippets into safe HTML character entities, and vice versa. Built to provide a secure sandbox for input sanitization, preventing Cross-Site Scripting (XSS), and formatting code for web documentation with zero server latency.
+> PHP + JavaScript web utility that wraps HTML/text into UTF-8 safe Base64 `document.write` loaders and decodes them back to readable source.
 
-## 🔗 Live Application
+![PHP](https://img.shields.io/badge/PHP-777BB4?style=flat-square&logo=php&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
 
-The secure, production-ready live tool can be accessed here:
-👉 **[HTML Encoder & Decoder Utility](https://htmlenc.gt.tc/)**
+- **Live Demo:** [https://htmlenc.gt.tc/](https://htmlenc.gt.tc/)
 
-## 🚀 Features
+---
 
-- **Bi-directional Conversion:** Seamlessly encode raw text to HTML entities or decode entities back to raw source code.
-- **Comprehensive Handling:** Supports both standard named entities (e.g., `&lt;`, `&amp;`) and numerical character references.
-- **100% Client-Side & Secure:** All transformations happen natively inside the browser. No input data is ever sent to a server, ensuring complete data isolation and privacy.
-- **Minimalist UX:** A distraction-free, high-contrast interface designed for quick copying and pasting into your development workflow.
+## What This Project Does
+- **Encode Mode (`encrypt`):** Accepts HTML or text via `POST`, Base64-encodes it in PHP (`base64_encode`), and outputs a `<script>document.write(new TextDecoder().decode(Uint8Array.from(atob('...'), c => c.charCodeAt(0))));</script>` wrapper.
+- **Decode Mode (`decrypt`):** Extracts the Base64 string from `atob('...')` (if present), strips wrapper tags/quotes, and restores the original text via `base64_decode`.
+- **Safe Form Reflection:** Uses `htmlspecialchars($input_data)` when rendering user input back into the `<textarea>`.
 
-## 🛠️ Built With
+---
 
-- **HTML5 & CSS3**
-- **PHP**
+## What I Learned (Security Concept: Encoding vs. XSS Defense)
+- **Encoding Is Not Sanitization:** Base64 + `document.write` is reversible encoding/obfuscation — the browser still **executes** the decoded HTML/JS, so it does **not** prevent XSS.
+- **Real XSS Defense:** Preventing XSS requires context-aware output encoding (such as `htmlspecialchars()` in HTML body context) and avoiding dangerous DOM sinks like `document.write()`.
+- **UTF-8 Browser Decoding:** Why `atob()` alone corrupts multi-byte characters/emojis and how `TextDecoder` + `Uint8Array` preserves UTF-8.
 
-## 🛑 Terms of Use & Copyright
+---
 
-**Copyright (c) 2026. All rights reserved.**
+## How to Run
+1. Open the live app at [https://htmlenc.gt.tc/](https://htmlenc.gt.tc/), **or** run locally with PHP:
+   ```bash
+   git clone https://github.com/tusharaggarwal2007/HTML-Encoder-Decoder-Utility.git && cd HTML-Encoder-Decoder-Utility
+   ```
+2. *(Reminder: Push `core-engine.php` and `index.php` to this repo)* Start PHP's built-in server:
+   ```bash
+   php -S localhost:8000
+   ```
+3. Visit `http://localhost:8000` in your browser.
 
-This repository and its contents are strictly for demonstration and portfolio viewing purposes. 
+---
 
-- **No Copying/Cloning:** You are not permitted to clone, download, or copy this source code for personal or commercial use.
-- **No Derivatives:** Modification or creation of derivative works based on this code is strictly prohibited.
-- **No Backend:** Your Data Is secured in only your own machine, so your data is only available to you.
+## Project Structure
+```text
+HTML-Encoder-Decoder-Utility/
+├── core-engine.php      # [To push] Base64 encode/decode logic + HTTPS redirect
+├── index.php            # [To push] Dark terminal UI & copy/load JS helpers
+└── README.md
+```
+
+---
+
+## Disclaimer
+Learning project built for foundations in PHP/JS encoding and browser execution behavior. Do not use Base64 wrappers as a security control.
